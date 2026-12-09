@@ -761,11 +761,359 @@ class JobSyncApp:
             )
 
 
-def run() -> None:
+    def _sync_profile_form(self, fields: set[str] | None = None) -> None:
+        for key, variable in self.profile_vars.items():
+            if fields is not None and key not in fields:
+                continue
+            value = self.profile.get(key, "")
+            if isinstance(value, list):
+                value = ", ".join(value)
+            variable.set(str(value))
+        if fields is None or "name" in fields:
+            self.welcome_label.configure(
+                text=f"Welcome, {self.profile.get('name') or self.profile['email']}"
+            )
+
+    def _clear_profile_data(self) -> None:
+        if not messagebox.askyesno(
+            "Clear profile data",
+            "Delete all saved jobseeker profile and CV data? Application history will remain, "
+            "but its profile and CV snapshots will be removed.",
+            parent=self.root,
+        ):
+            return
+        try:
+            self.profile = self.store.clear_profile_data(self.profile["email"])
+        except JobSyncError as error:
+            messagebox.showerror("Could not clear profile data", str(error), parent=self.root)
+            return
+        self.pending_resume = None
+        self.pending_resume_baseline = None
+        self._sync_profile_form()
+        self._display_resume("", "")
+        self.resume_label.configure(text="Current CV: not uploaded")
+        self.upload_resume_button.configure(text="Add CV")
+        self.delete_resume_button.state(["disabled"])
+        self.profile_status.configure(text="All saved profile and CV data deleted.")
+        self._refresh_matches()
+        self._refresh_applications()
+
+    def _save_profile(self, continue_to_resume: bool = True) -> bool:
+        updates = {key: value.get() for key, value in self.profile_vars.items()}
+        if self.pending_resume:
+            updates.update({
+                "resume_filename": self.pending_resume["resume_filename"],
+                "resume_text": self.pending_resume["resume_text"],
+                "resume_baseline": self._current_resume_baseline(),
+            })
+            current_experience = self.profile_vars["years_experience"].get().strip()
+            if (
+                self.pending_resume["years_experience"] is not None
+                and current_experience in {"", "0", "0.0"}
+            ):
+                updates["years_experience"] = self.pending_resume["years_experience"]
+        elif self.profile.get("resume_filename"):
+            updates["resume_baseline"] = self._current_resume_baseline()
+        try:
+            self.profile = self.store.update_profile(self.profile["email"], updates)
+            self.pending_resume = None
+            self.pending_resume_baseline = None
+            self.profile_status.configure(text="Profile saved.")
+            if hasattr(self, "resume_label"):
+                self.resume_label.configure(text=f"Current CV: {self.profile['resume_filename'] or 'not uploaded'}")
+            self._refresh_matches()
+            self._refresh_applications()
+            if continue_to_resume:
+                self.tabs.select(self.resume_tab)
+            return True
+        except (JobSyncError, ValueError) as error:
+            messagebox.showerror("Could not save profile", str(error), parent=self.root)
+            return False
+
+    def _find_matches(self) -> None:
+        if not self._save_profile(continue_to_resume=False):
+            return
+        self._refresh_matches()
+        self.tabs.select(self.matches_tab)
+
+    def _build_matches_tab(self) -> None:
+        ttk.Label(self.matches_tab, text="Your recommendations", style="Section.TLabel").pack(anchor="w")
+        ttk.Label(
+            self.matches_tab,
+            text="Ranked using skills from your saved CV and profile.",
+            style="Muted.TLabel",
+        ).pack(anchor="w", pady=(4, 12))
+        filters = ttk.Frame(self.matches_tab)
+        filters.pack(fill="x", pady=(0, 12))
+        ttk.Label(filters, text="Quick filter").pack(side="left", padx=(0, 8))
+        search = ttk.Entry(filters, textvariable=self.match_query, width=32)
+        search.pack(side="left", padx=(0, 16))
+        search.bind("<KeyRelease>", self._filter_matches)
+        ttk.Label(filters, text="Minimum match").pack(side="left", padx=(0, 8))
+        score_filter = ttk.Spinbox(
+            filters, from_=0, to=100, increment=10,
+            textvariable=self.minimum_score, width=5, command=self._refresh_matches,
+        )
+        score_filter.pack(side="left")
+        score_filter.bind("<KeyRelease>", self._filter_matches)
+        score_filter.bind("<FocusOut>", self._filter_matches)
+        columns = ("score", "title", "employer", "location", "salary", "eligibility")
+        results = ttk.Frame(self.matches_tab)
+        results.pack(fill="x")
+        self.jobs_tree = ttk.Treeview(results, columns=columns, show="headings", height=7)
+        scrollbar = ttk.Scrollbar(results, orient="vertical", command=self.jobs_tree.yview)
+        self.jobs_tree.configure(yscrollcommand=scrollbar.set)
+        headings = {
+            "score": "MATCH", "title": "ROLE", "employer": "EMPLOYER",
+            "location": "LOCATION", "salary": "SALARY", "eligibility": "ELIGIBILITY",
+        }
+        widths = {
+            "score": 90, "title": 220, "employer": 180, "location": 130,
+            "salary": 155, "eligibility": 125,
+        }
+        for column in columns:
+            self.jobs_tree.heading(column, text=headings[column])
+            self.jobs_tree.column(column, width=widths[column], anchor="w")
+        self.jobs_tree.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side="right", fill="y")
+        self.jobs_tree.bind("<<TreeviewSelect>>", self._show_job_details)
+        details = ttk.Frame(self.matches_tab, padding=(0, 17, 0, 0))
+        details.pack(fill="both", expand=True)
+        self.job_title_label = ttk.Label(details, text="Select a role to see why it matches",
+                                          style="Section.TLabel")
+        self.job_title_label.pack(anchor="w")
+        rating_row = ttk.Frame(details)
+        rating_row.pack(fill="x", pady=(8, 3))
+        self.score_bar = ttk.Progressbar(rating_row, maximum=100, mode="determinate", length=300)
+        self.score_bar.pack(side="left", fill="x", expand=True, padx=(0, 14))
+        self.score_value_label = ttk.Label(rating_row, text="—", style="Muted.TLabel")
+        self.score_value_label.pack(side="left", padx=(0, 14))
+        self.apply_button = ttk.Button(
+            rating_row, text="Apply", style="Apply.TButton",
+            command=self._apply_for_selected,
+        )
+        self.apply_button.pack(side="right")
+        self.job_description_label = ttk.Label(
+            details, text="", style="Muted.TLabel", wraplength=900, justify="left"
+        )
+        self.job_description_label.pack(anchor="w", pady=(7, 5))
+        self.job_reasons_label = ttk.Label(
+            details, text="", style="Muted.TLabel", wraplength=900, justify="left"
+        )
+        self.job_reasons_label.pack(anchor="w", pady=(3, 12))
+        self.apply_button.state(["disabled"])
+        self.matches_status = ttk.Label(details, text="", style="Muted.TLabel")
+        self.matches_status.pack(anchor="w", pady=(8, 0))
+        ttk.Label(
+            details,
+            text="Demo mode: applying saves your profile and CV text to the local JSON application record. "
+            "It does not contact or notify an employer.",
+            style="Muted.TLabel", wraplength=850,
+        ).pack(anchor="w", pady=(7, 0))
+        ttk.Button(
+            self.matches_tab, text="Back to CV",
+            command=lambda: self.tabs.select(self.resume_tab),
+        ).pack(anchor="e", pady=(10, 0))
+
+    def _filter_matches(self, _event: tk.Event | None = None) -> None:
+        self._refresh_matches()
+
+    def _refresh_matches(self) -> None:
+        if not hasattr(self, "jobs_tree"):
+            return
+        self.jobs_tree.delete(*self.jobs_tree.get_children())
+        self.job_by_id = {}
+        self.selected_job = None
+        self.apply_button.state(["disabled"])
+        self.apply_button.configure(text="Select a role")
+        self.score_bar.configure(value=0)
+        self.score_value_label.configure(text="—")
+        self.job_title_label.configure(text="Select a role to see why it matches")
+        self.job_description_label.configure(text="")
+        self.job_reasons_label.configure(text="")
+        if self.pending_resume:
+            self.matches_status.configure(
+                text="Save your uploaded CV and profile before viewing updated recommendations."
+            )
+            return
+        if not self.profile["name"]:
+            self.matches_status.configure(
+                text="Complete and save your profile to see CV-based job recommendations."
+            )
+            return
+        if not self.profile["skills"]:
+            self.matches_status.configure(
+                text="No saved skills to match. Add skills or upload a readable CV, then save your profile."
+            )
+            return
+        try:
+            matches = self.store.matches_for(self.profile["email"])
+            if not matches:
+                matches = self.store.matches_for(
+                    self.profile["email"], include_ineligible=True
+                )
+        except JobSyncError as error:
+            self.matches_status.configure(text=str(error))
+            return
+        if not matches:
+            self.matches_status.configure(
+                text=(
+                    "No matching jobs were found in the database based on your uploaded CV. "
+                    "Try adding relevant skills or broadening your preferences."
+                    if self.profile.get("resume_filename")
+                    else "No matching jobs were found in the database based on your profile. "
+                    "Try adding relevant skills or broadening your preferences."
+                )
+            )
+            return
+        query = self.match_query.get().strip().casefold()
+        try:
+            minimum_score = int(self.minimum_score.get())
+        except (ValueError, tk.TclError):
+            minimum_score = 0
+        matches = [
+            job for job in matches
+            if job["score"] >= minimum_score
+            and query in " ".join(
+                [job["title"], job["employer"], job["location"], *job["skills"]]
+            ).casefold()
+        ]
+        for job in matches:
+            self.job_by_id[job["id"]] = job
+            self.jobs_tree.insert(
+                "", "end", iid=job["id"],
+                values=(
+                    f"{job['score']}%", job["title"], job["employer"],
+                    f"{job['location']}{' · Remote' if job['remote'] else ''}",
+                    f"£{job['salary_min']:,}–£{job['salary_max']:,}",
+                    "Eligible" if job["eligible"] else "Update profile",
+                ),
+            )
+        if matches and not any(job["eligible"] for job in matches):
+            status = (
+                f"Showing {len(matches)} CV/profile match(es). None meet your saved "
+                "location or salary preferences, so applying is disabled."
+            )
+        elif matches:
+            status = (
+                f"Showing {len(matches)} recommendation(s) from the preloaded employer catalogue."
+            )
+        else:
+            status = "No recommendations match these filters. Try a lower score or clear the search."
+        self.matches_status.configure(text=status)
+
+    def _show_job_details(self, _event: tk.Event) -> None:
+        selection = self.jobs_tree.selection()
+        if not selection:
+            self.selected_job = None
+            self.apply_button.state(["disabled"])
+            self.apply_button.configure(text="Select a role")
+            self.job_title_label.configure(text="Select a role to see why it matches")
+            self.score_bar.configure(value=0)
+            self.score_value_label.configure(text="—")
+            self.job_description_label.configure(text="")
+            self.job_reasons_label.configure(text="")
+            return
+        self.selected_job = self.job_by_id[selection[0]]
+        job = self.selected_job
+        self.job_title_label.configure(text=f"{job['title']} · {job['score']}% match")
+        self.score_bar.configure(value=job["score"])
+        self.score_value_label.configure(text=f"{job['score']}%")
+        self.job_description_label.configure(
+            text=f"{job['employer']} · {job['location']}"
+            f"{' · Remote' if job['remote'] else ''}\n{job['description']}"
+        )
+        self.job_reasons_label.configure(text="Why it matches:  " + "  ·  ".join(job["reasons"]))
+        applied = any(
+            application["job_id"] == job["id"]
+            for application in self.store.applications_for(self.profile["email"])
+        )
+        if not job["eligible"]:
+            self.apply_button.state(["disabled"])
+            self.apply_button.configure(text="Update profile")
+            preferences = " and ".join(job["eligibility_reasons"])
+            self.matches_status.configure(
+                text=(
+                    f"This role matches your CV/profile skills, but does not meet your saved "
+                    f"{preferences} preferences. Update your profile to apply."
+                )
+            )
+        elif applied:
+            self.apply_button.state(["disabled"])
+            self.apply_button.configure(text="Already applied")
+            self.matches_status.configure(text="You have already applied for this role.")
+        else:
+            self.apply_button.state(["!disabled"])
+            self.apply_button.configure(text="Apply")
+            self.matches_status.configure(
+                text=f"One click will save your profile and "
+                f"{'CV' if self.profile.get('resume_text') else 'profile'} locally."
+            )
+
+    def _apply_for_selected(self) -> None:
+        job = self.selected_job
+        if not job:
+            return
+        try:
+            self.store.apply(self.profile["email"], job["id"])
+            self.matches_status.configure(
+                text="Application saved with your profile and CV in the local database. No employer was contacted."
+            )
+            self.apply_button.state(["disabled"])
+            self._refresh_applications()
+            self.tabs.select(self.applications_tab)
+        except JobSyncError as error:
+            messagebox.showerror("Could not apply", str(error), parent=self.root)
+
+    def _build_applications_tab(self) -> None:
+        ttk.Label(self.applications_tab, text="Your applications", style="Section.TLabel").pack(anchor="w")
+        columns = ("title", "employer", "cv", "status", "date")
+        self.applications_tree = ttk.Treeview(
+            self.applications_tab, columns=columns, show="headings", height=13
+        )
+        headings = {
+            "title": "ROLE", "employer": "EMPLOYER", "cv": "CV",
+            "status": "STATUS", "date": "APPLIED",
+        }
+        widths = {"title": 220, "employer": 190, "cv": 100, "status": 130, "date": 160}
+        for column in columns:
+            self.applications_tree.heading(column, text=headings[column])
+            self.applications_tree.column(column, width=widths[column], anchor="w")
+        self.applications_tree.pack(fill="x")
+        self.applications_status = ttk.Label(self.applications_tab, text="", style="Muted.TLabel")
+        self.applications_status.pack(anchor="w", pady=12)
+
+    def _refresh_applications(self) -> None:
+        if not hasattr(self, "applications_tree"):
+            return
+        self.applications_tree.delete(*self.applications_tree.get_children())
+        applications = self.store.applications_for(self.profile["email"])
+        for index, application in enumerate(applications):
+            self.applications_tree.insert(
+                "", "end", iid=f"application-{index}",
+                values=(
+                    application["title"], application["employer"],
+                    "Attached" if application.get("resume_snapshot", {}).get("filename") else "No CV",
+                    application["status"], application["applied_at"][:10],
+                ),
+            )
+        self.applications_status.configure(
+            text=f"{len(applications)} application(s) submitted."
+            if applications else "No applications yet. Explore your matched jobs to get started."
+        )
+
+
+def run(data_path: str | Path = DEFAULT_DATA_PATH) -> None:
     root = tk.Tk()
-    JobSyncApp(root)
+    try:
+        JobSyncApp(root, data_path)
+    except JobSyncError as error:
+        messagebox.showerror("Could not open JobSync", str(error), parent=root)
+        root.destroy()
+        return
     root.mainloop()
 
 
 if __name__ == "__main__":
     run()
+

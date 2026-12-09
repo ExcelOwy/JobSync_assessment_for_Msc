@@ -7,26 +7,42 @@
         "email": "johnmark2@gmail.com",
         "name": "John Mark",
         "skills": [
-          "full stack programming"
+          "python",
+          "SQL",
+          "AWS",
+          "Communication",
+          "Excel",
+          "Research"
         ],
         "roles": [
-          "programmer"
+          "python developer"
         ],
-        "years_experience": 10.0,
-        "location": "Birmingham",
+        "years_experience": 5.0,
+        "location": "Manchester",
         "preferred_locations": [
-          "Birmingham"
+          "Manchester"
         ],
-        "salary_min": 35000,
+        "salary_min": 40000,
         "job_types": [
-          "Full-time"
+          "full-time"
         ],
         "right_to_work": [
-          "UK"
+          "UK",
+          "germany"
         ],
-        "resume_filename": "",
-        "resume_text": "",
-        "resume_baseline": {}
+        "resume_filename": "Excel_Owualah_Content_Producer_Portfolio.pdf",
+        "resume_text": "EXCEL OWUALAH CHIMDI\nContent Producer | Social Media Strategist | Creative Project\nCoordinator\nEmail: excelowualah@gmail.com\nPhone: +234 8134896980\nLinkedIn: www.linkedin.com/in/excel-owualah-a739b9255\nProfessional Profile\nI help brands, creators, and organizations transform ideas into engaging digital content. My\nexperience spans content planning, social media strategy, content auditing, audience engagement,\ncreative storytelling, campaign support, and production coordination. I specialize in creating\nsystems that keep content consistent, relevant, and performance-driven.\nCore Services\n Content Strategy & Planning\n Content Calendar Development\n Social Media Management\n Content Audits & Performance Analysis\n Community Management\n Scriptwriting & Content Research\n Campaign Coordination\n Brand Storytelling\n AI-Assisted Content Optimization\nSelected Experience\nFolkTalesByK – Content Coordinator / Virtual Assistant\nManaged content workflows, coordinated publishing schedules, organized production assets,\nconducted research, and supported audience engagement initiatives.\nMist & Mystery – Social Media Auditor & Content Creator Analyst\nAnalyzed content performance, supported campaign planning, identified audience trends, and\nrecommended strategies to improve engagement and product visibility.\nMoveEasy NG – Business Development & Customer Experience\nSpecialist\nSupported customer engagement campaigns, developed communication materials, and contributed\nto retention-focused content initiatives.\n\nSample Content Deliverables\nContent Calendar Planning\nDevelop monthly and weekly content calendars aligned with brand goals, seasonal campaigns,\naudience interests, and platform trends.\nShort-Form Video Concepts\nCreate concepts for Instagram Reels, TikTok videos, behind-the-scenes content, educational posts,\ncustomer testimonials, and community engagement campaigns.\nContent Audits\nEvaluate existing content performance, identify strengths and weaknesses, and recommend\nactionable improvements to increase reach and engagement.\nContent Production Process\n1. Research & Audience Analysis\n2. Content Strategy Development\n3. Content Calendar Creation\n4. Scriptwriting & Creative Briefs\n5. Production Coordination\n6. Publishing & Distribution\n7. Analytics Review & Optimization\nTools & Platforms\nCanva, CapCut, Ssemble, Notion, ClickUp, Asana, Google Workspace, Microsoft Office, Instagram,\nTikTok, Facebook, YouTube, X, Slack, Zoom, Google Meet.\nLet's Work Together\nAvailable for Content Producer, Social Media Strategist, Content Coordinator, Creative Producer,\nand Community Management opportunities.\n",
+        "resume_baseline": {
+          "skills": [
+            "python",
+            "SQL",
+            "AWS"
+          ],
+          "roles": [
+            "python developer"
+          ],
+          "years_experience": "5.0"
+        }
       }
     }
   },
@@ -296,5 +312,106 @@
       "description": "Help customers troubleshoot a cloud-based business software platform."
     }
   ],
-  "applications": []
+  "applications": [
+    {
+      "email": "johnmark2@gmail.com",
+      "job_id": "job-102",
+      "profile_snapshot": {
+        "email": "johnmark2@gmail.com",
+        "name": "John Mark",
+        "skills": [
+          "python",
+          "SQL",
+          "AWS",
+          "Communication",
+          "Excel",
+          "Research"
+        ],
+        "roles": [
+          "python developer"
+        ],
+        "years_experience": 5.0,
+        "location": "Manchester",
+        "preferred_locations": [
+          "Manchester"
+        ],
+        "salary_min": 40000,
+        "job_types": [
+          "full-time"
+        ],
+        "right_to_work": [
+          "UK",
+          "germany"
+        ],
+        "resume_filename": "Excel_Owualah_Content_Producer_Portfolio.pdf"
+      },
+      "resume_snapshot": {
+        "filename": "Excel_Owualah_Content_Producer_Portfolio.pdf",
+        "text": "EXCEL OWUALAH CHIMDI\nContent Producer | Social Media Strategist | Creative Project\nCoordinator\nEmail: excelowualah@gmail.com\nPhone: +234 8134896980\nLinkedIn: www.linkedin.com/in/excel-owualah-a739b9255\nProfessional Profile\nI help brands, creators, and organizations transform ideas into engaging digital content. My\nexperience spans content planning, social media strategy, content auditing, audience engagement,\ncreative storytelling, campaign support, and production coordination. I specialize in creating\nsystems that keep content consistent, relevant, and performance-driven.\nCore Services\n Content Strategy & Planning\n Content Calendar Development\n Social Media Management\n Content Audits & Performance Analysis\n Community Management\n Scriptwriting & Content Research\n Campaign Coordination\n Brand Storytelling\n AI-Assisted Content Optimization\nSelected Experience\nFolkTalesByK – Content Coordinator / Virtual Assistant\nManaged content workflows, coordinated publishing schedules, organized production assets,\nconducted research, and supported audience engagement initiatives.\nMist & Mystery – Social Media Auditor & Content Creator Analyst\nAnalyzed content performance, supported campaign planning, identified audience trends, and\nrecommended strategies to improve engagement and product visibility.\nMoveEasy NG – Business Development & Customer Experience\nSpecialist\nSupported customer engagement campaigns, developed communication materials, and contributed\nto retention-focused content initiatives.\n\nSample Content Deliverables\nContent Calendar Planning\nDevelop monthly and weekly content calendars aligned with brand goals, seasonal campaigns,\naudience interests, and platform trends.\nShort-Form Video Concepts\nCreate concepts for Instagram Reels, TikTok videos, behind-the-scenes content, educational posts,\ncustomer testimonials, and community engagement campaigns.\nContent Audits\nEvaluate existing content performance, identify strengths and weaknesses, and recommend\nactionable improvements to increase reach and engagement.\nContent Production Process\n1. Research & Audience Analysis\n2. Content Strategy Development\n3. Content Calendar Creation\n4. Scriptwriting & Creative Briefs\n5. Production Coordination\n6. Publishing & Distribution\n7. Analytics Review & Optimization\nTools & Platforms\nCanva, CapCut, Ssemble, Notion, ClickUp, Asana, Google Workspace, Microsoft Office, Instagram,\nTikTok, Facebook, YouTube, X, Slack, Zoom, Google Meet.\nLet's Work Together\nAvailable for Content Producer, Social Media Strategist, Content Coordinator, Creative Producer,\nand Community Management opportunities.\n",
+        "baseline": {
+          "skills": [
+            "python",
+            "SQL",
+            "AWS"
+          ],
+          "roles": [
+            "python developer"
+          ],
+          "years_experience": "5.0"
+        }
+      },
+      "applied_at": "2026-12-09T20:52:10+00:00",
+      "status": "Submitted"
+    },
+    {
+      "email": "johnmark2@gmail.com",
+      "job_id": "job-109",
+      "profile_snapshot": {
+        "email": "johnmark2@gmail.com",
+        "name": "John Mark",
+        "skills": [
+          "python",
+          "SQL",
+          "AWS",
+          "Communication",
+          "Excel",
+          "Research"
+        ],
+        "roles": [
+          "python developer"
+        ],
+        "years_experience": 5.0,
+        "location": "Manchester",
+        "preferred_locations": [
+          "Manchester"
+        ],
+        "salary_min": 40000,
+        "job_types": [
+          "full-time"
+        ],
+        "right_to_work": [
+          "UK",
+          "germany"
+        ],
+        "resume_filename": "Excel_Owualah_Content_Producer_Portfolio.pdf"
+      },
+      "resume_snapshot": {
+        "filename": "Excel_Owualah_Content_Producer_Portfolio.pdf",
+        "text": "EXCEL OWUALAH CHIMDI\nContent Producer | Social Media Strategist | Creative Project\nCoordinator\nEmail: excelowualah@gmail.com\nPhone: +234 8134896980\nLinkedIn: www.linkedin.com/in/excel-owualah-a739b9255\nProfessional Profile\nI help brands, creators, and organizations transform ideas into engaging digital content. My\nexperience spans content planning, social media strategy, content auditing, audience engagement,\ncreative storytelling, campaign support, and production coordination. I specialize in creating\nsystems that keep content consistent, relevant, and performance-driven.\nCore Services\n Content Strategy & Planning\n Content Calendar Development\n Social Media Management\n Content Audits & Performance Analysis\n Community Management\n Scriptwriting & Content Research\n Campaign Coordination\n Brand Storytelling\n AI-Assisted Content Optimization\nSelected Experience\nFolkTalesByK – Content Coordinator / Virtual Assistant\nManaged content workflows, coordinated publishing schedules, organized production assets,\nconducted research, and supported audience engagement initiatives.\nMist & Mystery – Social Media Auditor & Content Creator Analyst\nAnalyzed content performance, supported campaign planning, identified audience trends, and\nrecommended strategies to improve engagement and product visibility.\nMoveEasy NG – Business Development & Customer Experience\nSpecialist\nSupported customer engagement campaigns, developed communication materials, and contributed\nto retention-focused content initiatives.\n\nSample Content Deliverables\nContent Calendar Planning\nDevelop monthly and weekly content calendars aligned with brand goals, seasonal campaigns,\naudience interests, and platform trends.\nShort-Form Video Concepts\nCreate concepts for Instagram Reels, TikTok videos, behind-the-scenes content, educational posts,\ncustomer testimonials, and community engagement campaigns.\nContent Audits\nEvaluate existing content performance, identify strengths and weaknesses, and recommend\nactionable improvements to increase reach and engagement.\nContent Production Process\n1. Research & Audience Analysis\n2. Content Strategy Development\n3. Content Calendar Creation\n4. Scriptwriting & Creative Briefs\n5. Production Coordination\n6. Publishing & Distribution\n7. Analytics Review & Optimization\nTools & Platforms\nCanva, CapCut, Ssemble, Notion, ClickUp, Asana, Google Workspace, Microsoft Office, Instagram,\nTikTok, Facebook, YouTube, X, Slack, Zoom, Google Meet.\nLet's Work Together\nAvailable for Content Producer, Social Media Strategist, Content Coordinator, Creative Producer,\nand Community Management opportunities.\n",
+        "baseline": {
+          "skills": [
+            "python",
+            "SQL",
+            "AWS"
+          ],
+          "roles": [
+            "python developer"
+          ],
+          "years_experience": "5.0"
+        }
+      },
+      "applied_at": "2026-12-09T21:31:27+00:00",
+      "status": "Submitted"
+    }
+  ]
 }
