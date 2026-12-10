@@ -1,4 +1,4 @@
-
+#GenAI Acknowledgement: GenAI(copilot) was used for error diagnosis and review of this file
 """Text interface for the JobSync application."""
 
 from __future__ import annotations

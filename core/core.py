@@ -1,3 +1,4 @@
+#GenAI Acknowledgement: GenAI(copilot) was used for error diagnosis and review of this file
 """Shared JSON storage, profile validation, resume parsing, and job matching."""
 
 from __future__ import annotations
